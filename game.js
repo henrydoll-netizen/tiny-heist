@@ -197,7 +197,7 @@ function placeMat(P,sh,ao,o={}){const u=P.u;return new T.ShaderMaterial({side:T.
  float ln(float x,float w0){float f=abs(fract(x)-.5);float a=fwidth(x);return smoothstep(.5-w0-a,.5-w0+a,f);}
  void main(){if(cut>0.&&w.y>mus.y+.22){vec3 m=mus+vec3(0.,.55,0.)-eye;float t=dot(w-eye,m)/dot(m,m),L=length(m);if(t>0.&&(1.-t)*L>.3&&length(w-eye-m*t)+(n3(w*2.6)-.5)*.5<cut)discard;}
  vec3 N=normalize(n),V=normalize(eye-w);if(dot(N,V)<0.&&(k<9.5||k>10.5)&&k<17.5)N=-N;vec3 b=c;float sp=.1,d=distance(w,eye);
- if(k>14.5&&k<15.5){float h=clamp(w.y/60.,0.,1.);b=mix(vec3(.12,.19,.27),vec3(.05,.09,.18),h);b=mix(b,vec3(.2,.27,.36),smoothstep(.5,.85,n3(w*vec3(.05,.12,.05)+3.))*.55);gl_FragColor=vec4(b,1.);return;}
+ if(k>14.5&&k<15.5){float h=clamp(w.y/60.,0.,1.);b=mix(vec3(.12,.19,.27),vec3(.05,.09,.18),h);if(yard<.5){b=mix(vec3(.17,.33,.5),vec3(.06,.14,.29),clamp((w.y-15.)/10.,0.,1.));b=mix(b,vec3(.36,.47,.6),smoothstep(.5,.82,n3(vec3(w.x*.28,w.y*.8,1.))*.7+n3(vec3(w.x*.9,w.y*2.,4.))*.3)*.5);}else b=mix(b,vec3(.2,.27,.36),smoothstep(.5,.85,n3(w*vec3(.05,.12,.05)+3.))*.55);gl_FragColor=vec4(b,1.);return;}
  if(k>7.5&&k<8.5){gl_FragColor=vec4(haze(b*1.12,d),1.);return;}
  if(k>8.5&&k<9.5){float g=n3(w*vec3(1.,.8,1.));gl_FragColor=vec4(mix(vec3(.5,.16,.05),vec3(1.05,.55,.2),smoothstep(5.8,2.4,w.y)*.8+g*.25),1.);return;}
  if(k>.5&&k<3.5){vec3 q=k<1.5?w.zyx*vec3(6.,6.,.55):k<2.5?w*vec3(6.,6.,.55):w*vec3(6.,.55,6.);float g=n3(q+n3(q*.4)*2.);b*=.8+.36*g;b*=1.-.16*smoothstep(.62,.7,n3(q*vec3(2.2)));sp=.22;}
