@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tiny Heist</title>
+<meta name="description" content="You are a mouse in a big kitchen at night. Steal the cheese and dodge the cats.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tiny Heist"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d0a08">
+<style>
+@font-face{font-family:Almendra;font-weight:700;src:url(title.woff2)}@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(text500.woff2)}@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(text700.woff2)}@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(text800.woff2)}
+:root{color-scheme:dark;--pine:#16302b;--deep:#0f211d;--cream:#f6e8c8;--cheese:#f2b544;--rust:#a92a22}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d0a08;overscroll-behavior:none}
+body{color:var(--cream);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,h3{font-family:Almendra,Georgia,serif;font-weight:700;line-height:1.02;margin:0;text-wrap:balance}p{margin:0}
+button{font:700 17px "Alegreya Sans",system-ui,sans-serif;color:var(--cream);background:#2c5a4e;border:0;border-radius:12px;min-height:48px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(1.12)}button:disabled{cursor:default;filter:none}.go{background:var(--cheese);color:#2a1608}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:fixed;inset:0}#game{width:100%;height:100%;display:block;touch-action:none;outline:0}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:var(--deep);text-align:center;padding:24px}#load h1{font-size:52px;color:var(--cheese)}
+#load div{width:220px;height:10px;border-radius:9px;background:#2c5a4e;overflow:hidden}#bar{display:block;height:100%;width:0;background:var(--cheese);transition:width .3s}
+#hud{position:absolute;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:14px;align-items:center;text-shadow:0 1px 5px #000,0 0 2px #000}
+.top b{font:700 25px Almendra,serif}.top>span{display:flex;align-items:center;gap:6px}.top svg{width:28px;height:28px}#tm.late{color:#ff9a7a}
+#quit{margin-left:auto;min-height:44px;background:#16302bcc}
+#way{position:absolute;top:60px;left:12px;display:flex;align-items:center;gap:8px;font-weight:700;text-shadow:0 1px 5px #000,0 0 2px #000}#ar{width:30px;height:30px}
+#eye{position:absolute;top:16px;left:50%;translate:-50%;width:120px;opacity:0;transition:opacity .2s}#eye>div{height:10px;border-radius:9px;background:#0009;overflow:hidden;border:1.5px solid #f6e8c8}#eyef{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b544,#ff4a22)}
+#hid{position:absolute;top:36px;left:50%;translate:-50%;display:flex;gap:7px;align-items:center;font-weight:700;color:#d5efe5;background:#0f211dcc;border-radius:12px;padding:5px 12px;opacity:0;transition:opacity .2s}#hid.on{opacity:1}
+#toast{position:absolute;left:50%;top:22%;translate:-50%;width:max-content;max-width:86%;text-align:center;font-weight:700;font-size:19px;background:#0f211dd9;border-radius:12px;padding:9px 16px;opacity:0;transition:opacity .3s}#toast.on{opacity:1}
+#jp,#pw{position:absolute;border-radius:50%;padding:0;touch-action:none}#jp{right:22px;bottom:34px;width:92px;height:92px;background:#f2b544e8;color:#2a1608;font-size:20px}#pw{right:122px;bottom:22px;width:80px;height:80px;background:#a92a22e8;line-height:1.05}#pw b,#pw small{display:block}#pw b{font-size:16px}#pw small{font-size:13px}#jp small{display:block;font-size:13px}#pw kbd{display:inline-block;font:800 15px "Alegreya Sans",sans-serif;background:#f6e8c8;color:#2a1608;border-radius:5px;padding:1px 9px;margin:2px 0}@media(pointer:fine){#pw{width:96px;height:96px;right:124px}}#pw.off{opacity:.55}
+#stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #f6e8c888;background:#0004;opacity:0;left:86px;top:calc(100% - 96px)}#stick.on{opacity:1}#stick i{position:absolute;inset:32px;border-radius:50%;background:#f6e8c8c0}
+@media (pointer:coarse){#stick{opacity:.55}}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(26px,5vh) 20px max(26px,5vh);background:linear-gradient(#0d0a0899,#0d0a0800 26%,#0d0a0800 62%,#0d0a08b8)}
+#menu h1{font-size:clamp(54px,14vw,96px);color:var(--cream);text-shadow:0 3px 18px #000}.dock{display:grid;gap:12px;justify-items:center;width:100%}
+#play{width:min(300px,84vw);min-height:70px;border-radius:18px;font-size:28px;line-height:1.05}#play small{display:block;font-size:15px;font-weight:500;margin-top:3px}
+.acts{display:flex;gap:10px}.acts button{background:#16302bcc}#mute{position:absolute;top:14px;right:14px;width:48px;padding:0;background:#16302bb0;display:grid;place-items:center}#mute svg{width:26px;height:26px}#mute .x{display:none}#mute.off .x{display:block}#mute.off .w{display:none}
+#shr{position:absolute;top:calc(14px + var(--t));left:calc(14px + var(--l));background:#16302bcc}
+#nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#nights button{text-align:left;padding:8px 12px;background:#2c5a4e}#nights b,#nights span{display:block}#nights span{font-size:16px;color:var(--cheese)}#nights button:disabled{background:#1a352f;color:#b9c4ae}#nights button:disabled span{color:#b9c4ae;font-size:14px;font-weight:500}
+.sheet{position:absolute;inset:0;overflow:auto;background:#0d0a08a8;padding:18px;display:grid;place-items:center}.sheet>div{width:100%;max-width:760px;background:var(--pine);border-radius:20px;padding:20px 16px}
+.sheet h2{font-size:38px;color:var(--cheese)}.head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}
+#cx,#nx{flex:none}
+#mice{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}#mice button{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-weight:500;font-size:15px;line-height:1.25;padding:10px;background:#22483f}#mice button.sel{outline:3px solid var(--cheese)}#mice img{width:100%;max-width:130px;border-radius:12px}#mice b{font:700 23px Almendra,serif}#mice button:disabled{background:#1a352f}#mice button:disabled img{filter:brightness(.28) saturate(.3)}
+#mice strong{color:var(--cheese)}#mice i{width:100%;height:8px;border-radius:9px;background:#0f211d;overflow:hidden}#mice u{display:block;height:100%;background:var(--cheese)}#mice small{font-size:14px}
+#end>div{max-width:440px;text-align:center}#end h2{font-size:46px}.st{font-size:50px;line-height:1.1;color:var(--cheese)}#end ul{list-style:none;padding:0;margin:8px 0;font-size:18px}#end li{color:#c9b9a0}#end li.y{color:var(--cream);font-weight:700}#end li.y::before{content:"★ ";color:var(--cheese)}
+.new{display:flex;gap:12px;align-items:center;text-align:left;background:#2c5a4e;border-radius:14px;padding:10px;margin-top:10px}.new img{width:84px;border-radius:10px}.new h3{font-size:23px;color:var(--cheese)}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.row button{flex:1 1 130px}
+</style>
+<style>:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+#hud{inset:var(--t) var(--r) var(--b) var(--l)}#mute{top:calc(14px + var(--t));right:calc(14px + var(--r))}#menu{padding-top:calc(max(26px,5vh) + var(--t));padding-bottom:calc(max(26px,5vh) + var(--b))}.sheet{padding:calc(18px + var(--t)) calc(18px + var(--r)) calc(18px + var(--b)) calc(18px + var(--l))}</style>
+<div id="stage"><canvas id="game" tabindex="0" aria-label="The kitchen. WASD or arrow keys to run, move the mouse to look, Space to jump, Shift to sneak, E for your special."></canvas>
+<div id="hud" hidden><div class="top"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17 25 6q5 5 5 11v8H2z" fill="#f2b544"/><path d="M2 17h28v8H2z" fill="#d9932a"/><circle cx="11" cy="21" r="2.4" fill="#8f5712"/><circle cx="22" cy="21" r="2" fill="#8f5712"/></svg><b id="ch"></b></span><b id="tm"></b><button id="quit">Quit</button></div>
+<div id="way"><svg id="ar" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 28 16 21 4 28z" fill="#f2b544" stroke="#2a1608" stroke-width="2"/></svg><span id="at"></span></div>
+<div id="eye" aria-hidden="true"><div><i id="eyef"></i></div></div><div id="hid"><svg viewBox="0 0 32 20" width="30" height="19" aria-hidden="true"><path d="M2 10Q16-6 30 10 16 26 2 10z" fill="none" stroke="#bfe0d4" stroke-width="2.4"/><path d="M5 18 27 2" stroke="#bfe0d4" stroke-width="2.8"/></svg>Hidden</div><div id="toast" role="status"></div><div id="stick"><i></i></div><button id="pw"></button><button id="jp">Jump</button></div>
+<section id="menu" hidden><h1>Tiny Heist</h1><button id="shr" hidden>Share</button><button id="mute"><svg viewBox="0 0 24 24" fill="none" stroke="#f6e8c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="#f6e8c8"/><path class="w" d="M15.500 9q2 3 0 6M18.300 6.500q4 5.500 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button><div class="dock"><button class="go" id="play"></button><div class="acts"><button id="who"></button><button id="nb">All nights</button></div></div></section>
+<section id="pick" class="sheet" hidden><div><div class="head"><h2>All nights</h2><button id="nx">Close</button></div><div id="nights"></div></div></section>
+<section id="crew" class="sheet" hidden><div><div class="head"><div><h2>Your crew</h2><p>Achievements bring new mice, each with its own power.</p></div><button id="cx">Close</button></div><div id="mice"></div></div></section>
+<section id="end" class="sheet" hidden><div id="endin"></div></section>
+<div id="load"><h1>Tiny Heist</h1><p>Painting the kitchen…</p><div><i id="bar"></i></div></div></div>
+<script src="three.min.js"></script><script src="data.js"></script><script src="game.js"></script><script>{const b=document.getElementById('shr');if(navigator.share){b.hidden=false;b.onclick=()=>navigator.share({title:'Tiny Heist',url:location.href.split('#')[0]}).catch(()=>{})}if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>
