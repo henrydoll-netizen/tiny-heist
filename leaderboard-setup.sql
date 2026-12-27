@@ -10,6 +10,7 @@ create table if not exists public.th_runs(
   day date not null, player uuid not null references public.th_players(id) on delete cascade,
   ms int not null, mouse int not null, path jsonb not null, made timestamptz not null default now(),
   primary key(day, player));
+alter table public.th_runs add column if not exists fit jsonb not null default '[]'::jsonb;
 create index if not exists th_runs_fast on public.th_runs(day, ms, made);
 
 -- nobody can touch the tables directly, only the functions below can
@@ -49,7 +50,8 @@ begin
   return jsonb_build_object('name', r.name, 'token', r.token);
 end $$;
 
-create or replace function public.th_submit(p_token uuid, p_day date, p_ms int, p_mouse int, p_path jsonb) returns jsonb
+drop function if exists public.th_submit(uuid,date,int,int,jsonb);
+create or replace function public.th_submit(p_token uuid, p_day date, p_ms int, p_mouse int, p_path jsonb, p_fit jsonb default '[]'::jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare who uuid; n int; today date := (now() at time zone 'America/Los_Angeles')::date; late date := ((now() - interval '15 minutes') at time zone 'America/Los_Angeles')::date; a int[]; i int; best int;
 begin
@@ -65,8 +67,10 @@ begin
   for i in 1..(n/4 - 1) loop
     if sqrt((a[i*4+1]-a[i*4-3])::float^2 + (a[i*4+3]-a[i*4-1])::float^2) > 48 then return jsonb_build_object('error','That run could not be checked.'); end if;
   end loop;
-  insert into public.th_runs as r(day, player, ms, mouse, path) values (p_day, who, p_ms, p_mouse, p_path)
-    on conflict (day, player) do update set ms = excluded.ms, mouse = excluded.mouse, path = excluded.path, made = now() where excluded.ms < r.ms;
+  -- the outfit is a short list of skin names; anything else is dropped
+  if p_fit is null or p_fit::text !~ '^\[("[a-z0-9-]{1,20}"(, )?){0,8}\]$' then p_fit := '[]'::jsonb; end if;
+  insert into public.th_runs as r(day, player, ms, mouse, path, fit) values (p_day, who, p_ms, p_mouse, p_path, p_fit)
+    on conflict (day, player) do update set ms = excluded.ms, mouse = excluded.mouse, path = excluded.path, fit = excluded.fit, made = now() where excluded.ms < r.ms;
   delete from public.th_runs where day < today - 30;
   select ms into best from public.th_runs where day = p_day and player = who;
   return jsonb_build_object('rank', (select count(*) + 1 from public.th_runs where day = p_day and ms < best), 'of', (select count(*) from public.th_runs where day = p_day), 'best', best);
@@ -83,7 +87,7 @@ $$;
 
 create or replace function public.th_ghost(p_day date, p_name text) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('name', p.name, 'ms', x.ms, 'mouse', x.mouse, 'path', x.path)
+  select jsonb_build_object('name', p.name, 'ms', x.ms, 'mouse', x.mouse, 'path', x.path, 'fit', x.fit)
   from public.th_runs x join public.th_players p on p.id = x.player where x.day = p_day and p.name = p_name limit 1;
 $$;
 
@@ -91,6 +95,7 @@ create or replace function public.th_leave(p_token uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 begin delete from public.th_players where token = p_token; return jsonb_build_object('ok', found); end $$;
 
-revoke all on function public.th_join(text,text), public.th_login(text,text), public.th_submit(uuid,date,int,int,jsonb), public.th_board(date,uuid), public.th_ghost(date,text), public.th_leave(uuid) from public;
-grant execute on function public.th_join(text,text), public.th_login(text,text), public.th_submit(uuid,date,int,int,jsonb), public.th_board(date,uuid), public.th_ghost(date,text), public.th_leave(uuid) to anon, authenticated;
+revoke all on function public.th_join(text,text), public.th_login(text,text), public.th_submit(uuid,date,int,int,jsonb,jsonb), public.th_board(date,uuid), public.th_ghost(date,text), public.th_leave(uuid) from public;
+grant execute on function public.th_join(text,text), public.th_login(text,text), public.th_submit(uuid,date,int,int,jsonb,jsonb), public.th_board(date,uuid), public.th_ghost(date,text), public.th_leave(uuid) to anon, authenticated;
+notify pgrst, 'reload schema';
 select 'Leaderboard ready!' as result;
