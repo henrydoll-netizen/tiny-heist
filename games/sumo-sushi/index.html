@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" data-game="sumo-sushi">
+<head>
+<meta charset="utf-8">
+<title>Sumo Sushi</title>
+<meta name="description" content="A top-down arena battle. Sushi wrestlers shove each other off a shrinking dinner plate. Drag to steer, let go to dash, eat rice to grow. Rounds and boss fights on frozen, donut and spinning plates, with power-ups, upgrades and unlockable wrestlers. Similar to sumo and knock-out io games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="kit.css">
+<style>:root{--cut:3px;--bg:#d3a25a;--ink:#1f2a44;--panel:#f6ecd4;--main:#cf3f27;--mainink:#fff6e0;--edge:#00000038;--soft:#ead3a4;--line:#1f2a44;--title:#f6ecd4}</style>
+</head>
+<body>
+<canvas id="game" aria-label="Sumo Sushi game"></canvas>
+<div id="ui"></div>
+<div id="hud"></div>
+<div id="tools"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg></button><button id="mute"></button></div>
+<div id="paused"><div class="panel"><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="quit">Menu</button></div></div></div>
+<script src="kit.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

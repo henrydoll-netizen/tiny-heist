@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" data-game="mole-millions">
+<head>
+<meta charset="utf-8">
+<title>Mole Millions</title>
+<meta name="description" content="A digging and upgrade game. Steer a mole underground, fill a bag with ore and gems, get home before energy runs out, then upgrade, hire a crew, throw dynamite, dodge critters, collect relics and beat the King Worm for the golden egg. Similar to mining and idle upgrade games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="kit.css">
+<style>:root{--bg:#2b1a14;--ink:#3a1d10;--panel:#f0dcb4;--cut:9px 3px 12px 2px / 3px 10px 2px 9px;--main:#e9a21b;--mainink:#2a130a;--edge:#00000045;--line:#3a1d10;--soft:#f5c98a;--title:#ffd45a}</style>
+</head>
+<body>
+<canvas id="game" aria-label="Mole Millions game"></canvas>
+<div id="ui"></div>
+<div id="hud"></div>
+<div id="tools"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg></button><button id="mute"></button></div>
+<div id="paused"><div class="panel"><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="quit">Menu</button></div></div></div>
+<script src="kit.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
